@@ -1,0 +1,46 @@
+# Конфигурация бизнес-сервисов PCM
+
+# Определение бизнес-сервисов и их компонентов
+services:
+  # Веб-портал
+  WebPortal:
+    description: "Веб-портал компании"
+    hosts:
+      - "web-frontend-*"
+      - "web-lb-*"
+    apps:
+      - "nginx"
+      - "apache"
+      - "nodejs"
+  
+  # Платежный шлюз
+  PaymentGateway:
+    description: "Платежный шлюз для обработки транзакций"
+    hosts:
+      - "payment-*"
+    apps:
+      - "java_app"
+      - "tomcat"
+  
+  # Кластер баз данных
+  DatabaseCluster:
+    description: "Кластер баз данных"
+    hosts:
+      - "db-primary"
+      - "db-replica-*"
+    apps:
+      - "postgresql"
+      - "mysql"
+      - "mongodb"
+  
+  # Мониторинг и логирование
+  MonitoringStack:
+    description: "Стек мониторинга и логирования"
+    hosts:
+      - "monitoring-*"
+      - "logging-*"
+    apps:
+      - "zabbix-server"
+      - "elasticsearch"
+      - "kibana"
+      - "prometheus"

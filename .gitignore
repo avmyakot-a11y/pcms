@@ -1,0 +1,34 @@
+# Бинарные файлы
+pcm-zabbix
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Временные файлы
+*.tmp
+*.log
+
+# Каталоги сборки
+bin/
+dist/
+build/
+
+# Файлы среды разработки
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Операционная система
+.DS_Store
+Thumbs.db
+
+# Экспортированные данные
+exports/
+
+# Логи
+*.log
+
+# Конфигурационные файлы (локальные)
+configs/config.local.yaml

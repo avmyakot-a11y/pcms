@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zabbix_export>
+    <version>5.0</version>
+    <groups>
+        <group>
+            <name>PCM Templates</name>
+        </group>
+    </groups>
+    <templates>
+        <template>
+            <template>PCM Discovery Example</template>
+            <name>PCM Discovery Example</name>
+            <groups>
+                <group>
+                    <name>PCM Templates</name>
+                </group>
+            </groups>
+            <discovery_rules>
+                <discovery_rule>
+                    <name>Process Discovery</name>
+                    <key>proc.discovery</key>
+                    <delay>1h</delay>
+                    <item_prototypes>
+                        <item_prototype>
+                            <name>Process {#PROC.NAME} CMD Line</name>
+                            <key>proc.cmdline[{#PROC.NAME}]</key>
+                            <type>ZABBIX_ACTIVE</type>
+                            <delay>1h</delay>
+                        </item_prototype>
+                        <item_prototype>
+                            <name>Process {#PROC.NAME} Memory Usage</name>
+                            <key>proc.mem[{#PROC.NAME}]</key>
+                            <type>ZABBIX_ACTIVE</type>
+                            <delay>5m</delay>
+                            <units>B</units>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+                <discovery_rule>
+                    <name>Port Discovery</name>
+                    <key>net.tcp.listen.discovery</key>
+                    <delay>1h</delay>
+                    <item_prototypes>
+                        <item_prototype>
+                            <name>Port {#TCP.PORT} Status</name>
+                            <key>net.tcp.listen[{#TCP.PORT}]</key>
+                            <type>ZABBIX_ACTIVE</type>
+                            <delay>5m</delay>
+                        </item_prototype>
+                    </item_prototypes>
+                </discovery_rule>
+            </discovery_rules>
+        </template>
+    </templates>
+</zabbix_export>

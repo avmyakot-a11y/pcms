@@ -1,0 +1,45 @@
+# Конфигурационный файл PCM Zabbix
+
+# Параметры подключения к Zabbix API
+zabbix:
+  url: "https://zabbix.example.com/api_jsonrpc.php"
+  username: "pcm-user"
+  password: "secure-password"
+  token: "api-token"
+  
+# Параметры подключения к базе данных Zabbix (опционально)
+database:
+  host: "localhost"
+  port: 5432
+  username: "zabbix"
+  password: "zabbix"
+  dbname: "zabbix"
+
+# Настройки обнаружения компонентов
+discovery:
+  # Интервал обновления PCM модели (в часах)
+  update_interval: 24
+  
+  # Системные процессы, которые не нужно учитывать
+  exclude_processes:
+    - "systemd"
+    - "sshd"
+    - "cron"
+    - "rsyslogd"
+  
+  # Системные порты, которые не нужно учитывать
+  exclude_ports:
+    - 22
+    - 53
+
+# Настройки логирования
+logging:
+  level: "info"
+  file: "pcm-zabbix.log"
+
+# Настройки экспорта
+export:
+  formats:
+    - "json"
+    - "graphml"
+  directory: "./exports"
