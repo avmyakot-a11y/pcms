@@ -1,0 +1,99 @@
+# Docker Compose конфигурация для развертывания в Docker Swarm
+version: '3.8'
+
+services:
+  # Основное приложение PCM Zabbix
+  pcm-zabbix:
+    image: neo19537/pcm-zabbix:latest
+    # В Swarm режиме build не поддерживается, поэтому используем готовый image
+    # Для локального использования нужно сначала собрать и запушить образ
+    deploy:
+      mode: replicated
+      replicas: 1
+      # Ограничения на развертывание
+      placement:
+        constraints:
+          - node.role == worker
+      # Ресурсы
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+      # Политика перезапуска
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      # Обновление сервиса
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: stop-first
+    # Монтируем конфиги и данные как volumes
+    volumes:
+      - pcm-configs:/app/configs:ro
+      - pcm-templates:/app/templates:rw
+      - pcm-exports:/app/exports:rw
+      - pcm-logs:/app/logs:rw
+    # Переменные окружения
+    environment:
+      - ZABBIX_URL=${ZABBIX_URL}
+      - ZABBIX_USERNAME=${ZABBIX_USERNAME}
+      - ZABBIX_PASSWORD=${ZABBIX_PASSWORD}
+      - ZABBIX_TOKEN=${ZABBIX_TOKEN}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    # Команда запуска приложения с расписанием (через встроенный cron)
+    command: ["/app/pcm-zabbix"]
+    # Сетевые настройки
+    networks:
+      - pcm-network
+    # Зависимости (если будут)
+    # depends_on:
+    #   - some-dependency
+
+  # (Опционально) Веб-интерфейс для визуализации PCM модели
+  # pcm-web:
+  #   image: neo19537/pcm-zabbix:latest
+  #   deploy:
+  #     mode: replicated
+  #     replicas: 1
+  #     placement:
+  #       constraints:
+  #         - node.role == worker
+  #     resources:
+  #       limits:
+  #         memory: 256M
+  #         cpus: '0.25'
+  #     restart_policy:
+  #       condition: on-failure
+  #   ports:
+  #     - target: 8080
+  #       published: 8080
+  #       protocol: tcp
+  #       mode: ingress
+  #   volumes:
+  #     - pcm-configs:/app/configs:ro
+  #     - pcm-exports:/app/exports:ro
+  #   command: ["./pcm-web"] # Предполагаем, что будет отдельная команда для веб-интерфейса
+  #   networks:
+  #     - pcm-network
+  #   depends_on:
+  #     - pcm-zabbix
+
+networks:
+  pcm-network:
+    driver: overlay
+    attachable: true
+
+volumes:
+  pcm-configs:
+    driver: local
+  pcm-templates:
+    driver: local
+  pcm-exports:
+    driver: local
+  pcm-logs:
+    driver: local

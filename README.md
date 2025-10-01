@@ -47,6 +47,7 @@
 - [x] Генерация шаблонов Zabbix (базовая)
 - [x] Документация
 - [x] Dockerfile и docker-compose.yml
+- [x] Docker Swarm поддержка
 
 ### В разработке:
 - [ ] Сбор данных от Zabbix API
@@ -109,6 +110,28 @@ cp docker-compose.override.yml.example docker-compose.override.yml
 
 # Запуск сервисов
 docker-compose up
+```
+
+### Вариант 4: Развертывание в Docker Swarm (рекомендуется для production)
+
+```bash
+# Клонирование репозитория
+git clone https://github.com/neo19537/pcm-zabbix.git
+
+# Переход в каталог проекта
+cd pcm-zabbix
+
+# Инициализация Docker Swarm (если еще не инициализирован)
+docker swarm init
+
+# Создание файла docker-compose.swarm.override.yml из примера
+cp docker-compose.swarm.override.yml.example docker-compose.swarm.override.yml
+
+# Редактирование файла docker-compose.swarm.override.yml с вашими настройками
+# nano docker-compose.swarm.override.yml
+
+# Развертывание стека
+docker stack deploy -c docker-compose.swarm.yml -c docker-compose.swarm.override.yml pcm
 ```
 
 ## Конфигурация

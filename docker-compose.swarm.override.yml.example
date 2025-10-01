@@ -1,0 +1,45 @@
+# Пример файла docker-compose.swarm.override.yml для локальной разработки в Docker Swarm
+# Скопируйте этот файл в docker-compose.swarm.override.yml и измените под свои нужды
+
+version: '3.8'
+
+services:
+  pcm-zabbix:
+    # Переопределение image для использования локальной версии
+    # image: pcm-zabbix:local
+    
+    # Переопределение развертывания для разработки
+    deploy:
+      replicas: 1
+      # Удаление ограничений для локального тестирования
+      placement: {}
+    
+    # Дополнительные переменные окружения для локальной разработки
+    environment:
+      - ZABBIX_URL=https://your-zabbix-instance.com/api_jsonrpc.php
+      - ZABBIX_USERNAME=your-username
+      - ZABBIX_PASSWORD=your-password
+      - ZABBIX_TOKEN=your-api-token
+      - LOG_LEVEL=debug
+      - DISCOVERY_INTERVAL=1 # Для тестирования (1 час)
+    
+    # Монтирование исходного кода для разработки (если нужно)
+    # volumes:
+    #   - .:/app:ro
+    
+    # Порты для отладки (если будет веб-интерфейс)
+    # ports:
+    #   - "8080:8080"
+
+  # (Опционально) Веб-интерфейс для визуализации PCM модели
+  # pcm-web:
+  #   deploy:
+  #     replicas: 1
+  #     placement: {}
+  #   ports:
+  #     - target: 8080
+  #       published: 8080
+  #       protocol: tcp
+  #       mode: host
+  #   environment:
+  #     - LOG_LEVEL=debug
