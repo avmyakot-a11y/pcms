@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # Основное приложение PCM Zabbix
+  pcm-zabbix:
+    build: .
+    container_name: pcm-zabbix
+    restart: unless-stopped
+    # Монтируем локальные конфиги для возможности редактирования без пересборки
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./templates:/app/templates:rw
+      - ./exports:/app/exports:rw
+      - ./logs:/app/logs:rw
+    # Переменные окружения (альтернатива конфигурационным файлам)
+    environment:
+      - ZABBIX_URL=${ZABBIX_URL}
+      - ZABBIX_USERNAME=${ZABBIX_USERNAME}
+      - ZABBIX_PASSWORD=${ZABBIX_PASSWORD}
+      - ZABBIX_TOKEN=${ZABBIX_TOKEN}
+    # Запуск с определенной командой (например, с расписанием через cron)
+    command: ["/app/pcm-zabbix"]
+    # Сетевые настройки
+    networks:
+      - pcm-network
+
+  # (Опционально) Веб-интерфейс для визуализации PCM модели
+  # pcm-web:
+  #   build: .
+  #   container_name: pcm-web
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8080:8080"
+  #   volumes:
+  #     - ./configs:/app/configs:ro
+  #     - ./exports:/app/exports:ro
+  #   command: ["./pcm-web"] # Предполагаем, что будет отдельная команда для веб-интерфейса
+  #   networks:
+  #     - pcm-network
+  #   depends_on:
+  #     - pcm-zabbix
+
+networks:
+  pcm-network:
+    driver: bridge
+
+volumes:
+  configs:
+  templates:
+  exports:
+  logs:

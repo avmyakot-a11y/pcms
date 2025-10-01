@@ -1,0 +1,26 @@
+# Пример файла docker-compose.override.yml для локальной разработки
+# Скопируйте этот файл в docker-compose.override.yml и измените под свои нужды
+
+version: '3.8'
+
+services:
+  pcm-zabbix:
+    # Переопределение команды для запуска в режиме разработки
+    # command: ["tail", "-f", "/dev/null"] # Для отладки
+    # command: ["sh", "-c", "while true; do sleep 30; done;"] # Для постоянного запуска
+    
+    # Дополнительные переменные окружения для локальной разработки
+    environment:
+      - ZABBIX_URL=https://your-zabbix-instance.com/api_jsonrpc.php
+      - ZABBIX_USERNAME=your-username
+      - ZABBIX_PASSWORD=your-password
+      - ZABBIX_TOKEN=your-api-token
+      - LOG_LEVEL=debug
+    
+    # Монтирование исходного кода для горячей перезагрузки (если будет реализовано)
+    # volumes:
+    #   - .:/app:ro
+    
+    # Порты для отладки (если будет веб-интерфейс)
+    # ports:
+    #   - "8080:8080"

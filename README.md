@@ -4,6 +4,7 @@
 
 [![Go Report Card](https://goreportcard.com/badge/github.com/neo19537/pcm-zabbix)](https://goreportcard.com/report/github.com/neo19537/pcm-zabbix)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Docker Build](https://img.shields.io/docker/cloud/build/neo19537/pcm-zabbix)](https://hub.docker.com/r/neo19537/pcm-zabbix)
 
 ## Описание
 
@@ -45,6 +46,7 @@
 - [x] Структура компонентов PCM модели
 - [x] Генерация шаблонов Zabbix (базовая)
 - [x] Документация
+- [x] Dockerfile и docker-compose.yml
 
 ### В разработке:
 - [ ] Сбор данных от Zabbix API
@@ -54,6 +56,8 @@
 - [ ] Экспорт модели в различные форматы
 
 ## Установка и запуск
+
+### Вариант 1: Сборка из исходных кодов
 
 ```bash
 # Клонирование репозитория
@@ -67,6 +71,44 @@ go build -o pcm-zabbix cmd/main.go
 
 # Запуск
 ./pcm-zabbix
+```
+
+### Вариант 2: Использование Docker (рекомендуется)
+
+```bash
+# Клонирование репозитория
+git clone https://github.com/neo19537/pcm-zabbix.git
+
+# Переход в каталог проекта
+cd pcm-zabbix
+
+# Сборка Docker образа
+docker build -t pcm-zabbix .
+
+# Запуск контейнера
+docker run --rm \
+  -v $(pwd)/configs:/app/configs:ro \
+  -v $(pwd)/exports:/app/exports:rw \
+  pcm-zabbix
+```
+
+### Вариант 3: Использование Docker Compose (рекомендуется для разработки)
+
+```bash
+# Клонирование репозитория
+git clone https://github.com/neo19537/pcm-zabbix.git
+
+# Переход в каталог проекта
+cd pcm-zabbix
+
+# Создание файла docker-compose.override.yml из примера
+cp docker-compose.override.yml.example docker-compose.override.yml
+
+# Редактирование файла docker-compose.override.yml с вашими настройками
+# nano docker-compose.override.yml
+
+# Запуск сервисов
+docker-compose up
 ```
 
 ## Конфигурация

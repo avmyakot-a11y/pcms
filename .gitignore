@@ -29,6 +29,15 @@ exports/
 
 # Логи
 *.log
+logs/
 
 # Конфигурационные файлы (локальные)
 configs/config.local.yaml
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Docker volumes (локально)
+/data
+/logs

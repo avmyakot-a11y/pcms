@@ -43,11 +43,12 @@ PCM Zabbix - это автоматизированное решение для �
 
 ### Требования
 
-- Go 1.21 или выше
+- Go 1.21 или выше (для сборки из исходных кодов)
+- Docker и Docker Compose (для запуска в контейнерах)
 - Доступ к Zabbix API
 - (Опционально) Доступ к базе данных Zabbix
 
-### Сборка из исходных кодов
+### Вариант 1: Сборка из исходных кодов
 
 ```bash
 # Клонирование репозитория
@@ -58,6 +59,44 @@ cd pcm-zabbix
 
 # Сборка проекта
 go build -o pcm-zabbix cmd/main.go
+```
+
+### Вариант 2: Использование Docker
+
+```bash
+# Клонирование репозитория
+git clone https://github.com/neo19537/pcm-zabbix.git
+
+# Переход в каталог проекта
+cd pcm-zabbix
+
+# Сборка Docker образа
+docker build -t pcm-zabbix .
+
+# Запуск контейнера
+docker run --rm \
+  -v $(pwd)/configs:/app/configs:ro \
+  -v $(pwd)/exports:/app/exports:rw \
+  pcm-zabbix
+```
+
+### Вариант 3: Использование Docker Compose
+
+```bash
+# Клонирование репозитория
+git clone https://github.com/neo19537/pcm-zabbix.git
+
+# Переход в каталог проекта
+cd pcm-zabbix
+
+# Создание файла docker-compose.override.yml из примера
+cp docker-compose.override.yml.example docker-compose.override.yml
+
+# Редактирование файла docker-compose.override.yml с вашими настройками
+# nano docker-compose.override.yml
+
+# Запуск сервисов
+docker-compose up
 ```
 
 ## Конфигурация
@@ -128,9 +167,78 @@ services:
       - "apache"
 ```
 
+### Конфигурация Docker
+
+Файл `docker-compose.yml` определяет сервисы приложения:
+
+```yaml
+version: '3.8'
+
+services:
+  pcm-zabbix:
+    build: .
+    container_name: pcm-zabbix
+    restart: unless-stopped
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./templates:/app/templates:rw
+      - ./exports:/app/exports:rw
+    environment:
+      - ZABBIX_URL=${ZABBIX_URL}
+      - ZABBIX_USERNAME=${ZABBIX_USERNAME}
+      - ZABBIX_PASSWORD=${ZABBIX_PASSWORD}
+      - ZABBIX_TOKEN=${ZABBIX_TOKEN}
+    command: ["/app/pcm-zabbix"]
+    networks:
+      - pcm-network
+
+networks:
+  pcm-network:
+    driver: bridge
+```
+
+Для локальной разработки можно использовать `docker-compose.override.yml`:
+
+```bash
+# Создание файла из примера
+cp docker-compose.override.yml.example docker-compose.override.yml
+
+# Редактирование файла с вашими настройками
+nano docker-compose.override.yml
+```
+
 ## Использование
 
 ### Запуск приложения
+
+#### С использованием Docker Compose (рекомендуется)
+
+```bash
+# Запуск в фоновом режиме
+docker-compose up -d
+
+# Просмотр логов
+docker-compose logs -f
+
+# Остановка сервисов
+docker-compose down
+```
+
+#### С использованием Docker
+
+```bash
+# Запуск с параметрами
+docker run --rm \
+  -v $(pwd)/configs:/app/configs:ro \
+  -v $(pwd)/exports:/app/exports:rw \
+  -e ZABBIX_URL=https://your-zabbix-instance.com/api_jsonrpc.php \
+  -e ZABBIX_USERNAME=your-username \
+  -e ZABBIX_PASSWORD=your-password \
+  -e ZABBIX_TOKEN=your-api-token \
+  pcm-zabbix
+```
+
+#### Из командной строки (после сборки)
 
 ```bash
 ./pcm-zabbix
@@ -193,7 +301,27 @@ pcm-zabbix/
 │   └── visualization/   # Визуализация модели
 ├── pkg/                 # Переиспользуемые пакеты
 ├── templates/           # Сгенерированные шаблоны
+├── Dockerfile           # Docker файл для сборки образа
+├── docker-compose.yml   # Docker Compose конфигурация
 └── go.mod               # Модуль Go
+```
+
+### Разработка с Docker
+
+Для удобства разработки можно использовать следующие команды:
+
+```bash
+# Сборка образа
+docker-compose build
+
+# Запуск контейнера в интерактивном режиме
+docker-compose run --rm pcm-zabbix sh
+
+# Просмотр логов
+docker-compose logs -f pcm-zabbix
+
+# Пересборка и перезапуск сервиса
+docker-compose up -d --build pcm-zabbix
 ```
 
 ### Расширение функциональности
@@ -211,6 +339,7 @@ pcm-zabbix/
 - Используйте защищенное хранилище для API токенов
 - Ограничьте права доступа к конфигурационным файлам
 - Регулярно обновляйте зависимости
+- При использовании Docker, используйте минимальные образы и непривилегированные пользователи
 
 ## Производительность
 
@@ -218,6 +347,7 @@ pcm-zabbix/
 - Кэшируйте результаты сбора данных
 - Ограничьте частоту обновления PCM модели
 - Мониторьте использование ресурсов приложения
+- При использовании Docker, ограничьте использование ресурсов контейнерами
 
 ## Лицензия
 
